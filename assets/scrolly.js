@@ -22,6 +22,7 @@ import { studioEnvironment, blob, restyleRobot, restyleBoard } from './viewer.js
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
 const smooth = (t) => t * t * (3 - 2 * t)
 const lerp = (a, b, t) => a + (b - a) * t
+const UP = new THREE.Vector3(0, 1, 0)
 
 /* Robot frame: x forward, y up, z right, metres, the floor under the swerve modules at the origin. */
 const SCENES = {
@@ -53,6 +54,49 @@ const SCENES = {
       usb: [null, [-0.015, 0.004, 0.032]],
       pwr: [null, [-0.031, 0.006, 0.03]],
       servo: [null, [0.0035, 0.006, 0.031]],
+    },
+  },
+  /* The Catalyst boards, in the order data flows: Quark → Arc → Ion. The GLBs are the team site's
+     (frc5805.com, tools/board-models.mjs): ten times life size, centred on the board outline, the
+     underside on y = 0. `scale: 0.1` brings them back to metres, so a part sits at its footprint's
+     (at x y) minus the outline's centre, in mm / 1000: Arc's centre is (48, 30), Ion's (50, 45),
+     Quark's (100, 80). `lookInModel` turns `look` with the rig, since the close-ups are off-centre. */
+  catalyst: {
+    kind: 'board',
+    lookInModel: true,
+    parts: [
+      { url: '/models/quark.glb', scale: 0.1, pos: [-0.165, 0, 0.004], explode: [-0.012, 0, 0] },
+      { url: '/models/arc.glb', scale: 0.1, pos: [0, 0, 0], explode: [0, 0.03, 0] },
+      { url: '/models/ion.glb', scale: 0.1, pos: [0.175, 0, 0], explode: [0.012, 0.06, 0] },
+    ],
+    shots: {
+      family: { side: 1, yaw: -0.2, el: 0.8, look: [0.02, 0.004, 0], R: 0.155, Rphone: 0.26 },
+      quark: { side: -1, yaw: 0.4, el: 1.12, look: [-0.167, 0.002, 0.003], R: 0.038 },
+      arc: { side: 1, yaw: -0.35, el: 1.02, look: [0.002, 0.003, -0.002], R: 0.044 },
+      links: { side: -1, yaw: -0.3, el: 0.7, look: [-0.004, 0.004, 0.004], R: 0.06 },
+      ion: { side: 1, yaw: Math.PI - 0.5, el: 0.78, look: [0.175, 0.004, -0.004], R: 0.06 },
+      chain: { side: -1, yaw: -0.5, el: 0.36, look: [0.01, 0.03, 0], R: 0.145, Rphone: 0.25, explode: 1 },
+    },
+    anchors: {
+      /* Quark (-0.165, 0, 0.004) */
+      flow: [null, [-0.16525, 0.003, 0.0036]],
+      mcu: [null, [-0.18, 0.003, 0.006]],
+      colour: [null, [-0.1645, 0.0025, 0.0126]],
+      qgyro: [null, [-0.1744, 0.0025, 0.0208]],
+      qusb: [null, [-0.1797, 0.004, -0.0146]],
+      /* Arc (0, 0, 0) */
+      soc: [null, [0.011, 0.003, -0.0045]],
+      gyro: [null, [-0.0051, 0.0025, -0.0106]],
+      sd: [null, [0.0381, 0.003, 0.0018]],
+      eth: [null, [0.0292, 0.01, 0.0238]],
+      can: [null, [-0.042, 0.008, -0.0138]],
+      dio: [null, [-0.025, 0.006, 0.027]],
+      usbc: [null, [0.0437, 0.004, -0.0126]],
+      /* Ion (0.175, 0, 0) */
+      h616: [null, [0.175, 0.003, 0.016]],
+      sw: [null, [0.175, 0.003, -0.0085]],
+      ports: [null, [0.175, 0.012, -0.034]],
+      canfd: [null, [0.192, 0.004, 0.011]],
     },
   },
   numbers: {
@@ -145,6 +189,7 @@ export function createScrolly(root) {
         const holder = new THREE.Group()
         holder.add(g.scene)
         if (p.rot) holder.rotation.set(...p.rot)
+        if (p.scale) holder.scale.setScalar(p.scale)
         holder.position.set(...p.pos)
         group.add(holder)
         parts.push({ holder, home: holder.position.clone(), explode: p.explode })
@@ -189,11 +234,14 @@ export function createScrolly(root) {
     const b = panels[Math.min(i + 1, panels.length - 1)]
     const t = a === b ? 0 : smooth(clamp01((mid - centres[i]) / (centres[i + 1] - centres[i])))
     const mix = (k, d = 0) => lerp(a.shot[k] ?? d, b.shot[k] ?? d, t)
+    /* A wide subject can ask for more room on a phone, where the width is what runs out. */
+    const ph = narrow()
+    const rOf = (sh) => (ph && sh.Rphone) || sh.R
     const look = a.shot.look.map((v, j) => lerp(v, b.shot.look[j], t))
     /* Labels belong to whichever panel is nearer the middle. */
     const near = t < 0.5 ? a : b
     const fade = 1 - Math.abs(t - (t < 0.5 ? 0 : 1)) * 2
-    return { yaw: mix('yaw'), el: mix('el'), R: mix('R'), side: mix('side'), explode: mix('explode'), lift: mix('lift'), intake: mix('intake'), look, labels: near.labels, fade }
+    return { yaw: mix('yaw'), el: mix('el'), R: lerp(rOf(a.shot), rOf(b.shot), t), side: mix('side'), explode: mix('explode'), lift: mix('lift'), intake: mix('intake'), look, labels: near.labels, fade }
   }
 
   const cur = { ...target() }
@@ -240,6 +288,7 @@ export function createScrolly(root) {
     const fill = phone ? 0.86 : 0.62
     const d = Math.max(cur.R / (tan * fill), cur.R / (tan * camera.aspect * fill))
     const c = tmp.set(...cur.look)
+    if (def.lookInModel) c.applyAxisAngle(UP, cur.yaw)
     camera.position.set(c.x, c.y + d * Math.sin(cur.el), c.z + d * Math.cos(cur.el))
     camera.lookAt(c)
     camera.near = Math.max(0.0005, d / 150)
