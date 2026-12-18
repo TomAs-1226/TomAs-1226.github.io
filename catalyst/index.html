@@ -57,14 +57,15 @@
         rewritten every season.
       </p>
       <dl class="hero-facts">
-        <div><dt>Stable</dt><dd>1.12.0 · roboRIO, WPILib 2026</dd></div>
-        <div><dt>Next</dt><dd>2.0.0-rc.1 · Systemcore, WPILib 2027</dd></div>
+        <div><dt>Latest</dt><dd>2.0.1 · Systemcore, WPILib 2027</dd></div>
+        <div><dt>Next</dt><dd>2.5.0 Horizon, in development</dd></div>
+        <div><dt>roboRIO</dt><dd>1.12.0 · WPILib 2026</dd></div>
         <div><dt>Built on</dt><dd>CTRE Phoenix 6, Java</dd></div>
         <div><dt>Source</dt><dd><a href="https://github.com/TomAs-1226/FrcCatalyst" target="_blank" rel="noopener">github.com/TomAs-1226/FrcCatalyst</a></dd></div>
       </dl>
     </div>
     <figure class="hero-media" style="margin-inline:0">
-      <img class="cat-banner" src="/img/catalyst/banner.svg" alt="FrcCatalyst 2.0: Different computer, same library. WPILib 2027 alpha-7, Systemcore image 14, Commands v3. Version 2.0.0-rc.1, beta, on JitPack." width="1200" height="340" />
+      <img class="cat-banner" src="/img/catalyst/banner.svg" alt="FrcCatalyst Horizon: built for what's beyond the bumpers. WPILib 2027, Systemcore, Commands v3. Version 2.0.1; Horizon 2.5.0 in development." width="1200" height="340" />
     </figure>
     <p class="links">
       <a href="https://tomas-1226.github.io/FrcCatalyst/" target="_blank" rel="noopener">Documentation</a>
@@ -109,20 +110,20 @@ LinearMechanism elevator = <span class="k">new</span> LinearMechanism(
     </div>
     <div class="sec-body">
       <p class="lead">
-        FIRST is moving from the roboRIO to Systemcore. Catalyst follows both: 1.x for the robots
-        that compete now, 2.0 for the new controller and WPILib 2027.
+        FIRST is moving from the roboRIO to Systemcore. Catalyst follows both: 2.x for the new
+        controller and WPILib 2027, and 1.x, still installable, for roboRIO robots.
       </p>
       <div class="table-wrap">
         <table class="table">
           <thead><tr><th>Line</th><th>Latest</th><th>Runs on</th><th>Install</th><th>Use it for</th></tr></thead>
           <tbody>
-            <tr><td>1.x</td><td><code>1.12.0</code><br />Aug 7, 2026</td><td>roboRIO · WPILib 2026 · Java 17</td><td>JitPack, or the stable vendordep</td><td>Competition robots</td></tr>
-            <tr><td>2.0</td><td><code>2.0.0-rc.1</code><br />Oct 16, 2026</td><td>Systemcore image 14 · WPILib 2027 alpha-7 · Java 25 · Phoenix 26.70</td><td>JitPack, or the beta vendordep</td><td>The new controller</td></tr>
+            <tr><td>2.x</td><td><code>2.0.1</code><br />Nov 19, 2026</td><td>Systemcore OS beta 14 · WPILib 2027 alpha-7 · Java 25 · Phoenix 26.70</td><td>JitPack, or the vendordep</td><td>The new controller</td></tr>
+            <tr><td>1.x</td><td><code>1.12.0</code><br />Aug 7, 2026</td><td>roboRIO · WPILib 2026 · Java 17</td><td>JitPack, or the stable vendordep</td><td>roboRIO robots</td></tr>
             <tr><td>2.0 alpha-6</td><td><code>2.0.0-rc.4-a6</code><br />Oct 1, 2026</td><td>Systemcore image 13 · WPILib 2027 alpha-6</td><td>Source build only</td><td>The first Systemcore image</td></tr>
           </tbody>
         </table>
       </div>
-      <p>2.0 moves to Commands v3 and Java 25, yet 974 of 986 public methods kept their names, so porting a robot is a short list of renames.</p>
+      <p>2.0 moves to Commands v3 and Java 25, yet 974 of 986 public methods kept their names, so porting a robot is a short list of renames. 2.0.0 shipped on November 5 after running on Numbers through CAMIS 2026. 2.0.1 followed two weeks later, with 30 bug fixes found by installing it fresh the way a new team would.</p>
     </div>
   </section>
 
@@ -139,6 +140,9 @@ LinearMechanism elevator = <span class="k">new</span> LinearMechanism(
         <div><h3>Physics Core</h3><p>Slip, collisions, live centre of mass, self-identified parameters.</p></div>
         <div><h3>Autonomy 2.1</h3><p>Shared control that helps the driver instead of taking over.</p></div>
         <div><h3>Telemetry + tuning</h3><p>Everything on NetworkTables, SysId everywhere, eleven browser tools.</p></div>
+        <div><h3>Pick and place · 2.5</h3><p>A reach planner that moves joints without collisions, scoring-target selection, and one command for a whole scoring attempt.</p></div>
+        <div><h3>Catalyst Core · 2.5</h3><p>A loop kernel that isolates faults: one failing mechanism is logged and reported, and the rest of the robot keeps driving.</p></div>
+        <div><h3>Catalyst React · 2.5</h3><p>Reflexes: the robot notices a motor running hot or a stall and reacts on its own.</p></div>
       </div>
     </div>
   </section>
@@ -170,6 +174,10 @@ LinearMechanism elevator = <span class="k">new</span> LinearMechanism(
           <div class="app-head"><img class="app-icon" src="/img/icons/tab.svg" alt="" width="44" height="44" /><div><b>Catalyst Tab</b><span>Diagnostics on a Tab5</span></div><em>1.0</em></div>
           <img class="app-shot" src="/img/work/tab-pulse.webp" alt="Catalyst Tab pulse screen on the Tab5" loading="lazy" />
         </div>
+        <a class="app" href="https://github.com/TomAs-1226/CatalystLinux" target="_blank" rel="noopener">
+          <div class="app-head"><img class="app-icon" src="/img/icons/linux.webp" alt="" width="44" height="44" /><div><b>Catalyst Linux</b><span>A pocket robot companion</span></div><em>1.6</em></div>
+          <img class="app-shot" src="/img/work/catalyst-linux.webp" alt="Catalyst Linux on the CardputerZero, calibrating a robot camera against an AprilTag" loading="lazy" />
+        </a>
       </div>
     </div>
   </section>
